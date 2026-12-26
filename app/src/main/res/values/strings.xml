@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Dotify</string>
+    <string name="wave_title">Моя волна</string>
+    <string name="wave_subtitle">Бесконечный поток музыки по вашему вкусу</string>
+    <string name="tab_home">Главная</string>
+    <string name="tab_search">Поиск</string>
+    <string name="tab_library">Медиатека</string>
+</resources>
