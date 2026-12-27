@@ -187,14 +187,14 @@ fun FullPlayerScreen(
             } else {
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Album Artwork
+                // Album Artwork (Spotify 8dp corner radius)
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.88f)
+                        .fillMaxWidth(0.92f)
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(DarkSurfaceVariant)
-                        .shadow(elevation = 20.dp, shape = RoundedCornerShape(24.dp), ambientColor = dominantColor, spotColor = dominantColor),
+                        .shadow(elevation = 16.dp, shape = RoundedCornerShape(8.dp), ambientColor = dominantColor, spotColor = dominantColor),
                     contentAlignment = Alignment.Center
                 ) {
                     if (track?.coverUrl?.isNotBlank() == true) {

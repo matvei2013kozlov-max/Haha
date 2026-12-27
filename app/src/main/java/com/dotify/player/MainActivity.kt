@@ -35,6 +35,7 @@ import com.dotify.player.ui.library.LibraryScreen
 import com.dotify.player.ui.player.FullPlayerScreen
 import com.dotify.player.ui.player.PlayerViewModel
 import com.dotify.player.ui.search.SearchScreen
+import com.dotify.player.ui.settings.SettingsScreen
 import com.dotify.player.ui.theme.AmoledBlack
 import com.dotify.player.ui.theme.DotifyTheme
 
@@ -84,6 +85,7 @@ class MainActivity : ComponentActivity() {
 fun MainContent(playerViewModel: PlayerViewModel) {
     var selectedTab by remember { mutableStateOf(NavigationTab.HOME) }
     var isFullPlayerExpanded by remember { mutableStateOf(false) }
+    var isSettingsOpen by remember { mutableStateOf(false) }
 
     val currentTrack by playerViewModel.currentTrack.collectAsState()
     val isPlaying by playerViewModel.isPlaying.collectAsState()
@@ -103,9 +105,9 @@ fun MainContent(playerViewModel: PlayerViewModel) {
                 .statusBarsPadding()
         ) {
             when (selectedTab) {
-                NavigationTab.HOME -> HomeScreen()
+                NavigationTab.HOME -> HomeScreen(onOpenSettings = { isSettingsOpen = true })
                 NavigationTab.SEARCH -> SearchScreen()
-                NavigationTab.LIBRARY -> LibraryScreen()
+                NavigationTab.LIBRARY -> LibraryScreen(onOpenSettings = { isSettingsOpen = true })
             }
         }
 
@@ -146,6 +148,17 @@ fun MainContent(playerViewModel: PlayerViewModel) {
             FullPlayerScreen(
                 viewModel = playerViewModel,
                 onDismiss = { isFullPlayerExpanded = false }
+            )
+        }
+
+        // Settings Screen Overlay
+        AnimatedVisibility(
+            visible = isSettingsOpen,
+            enter = slideInVertically(initialOffsetY = { it }),
+            exit = slideOutVertically(targetOffsetY = { it })
+        ) {
+            SettingsScreen(
+                onBack = { isSettingsOpen = false }
             )
         }
     }

@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +63,7 @@ import com.dotify.player.ui.theme.TextTertiary
 
 @Composable
 fun LibraryScreen(
+    onOpenSettings: () -> Unit = {},
     viewModel: LibraryViewModel = viewModel(),
     modifier: Modifier = Modifier
 ) {
@@ -70,12 +72,6 @@ fun LibraryScreen(
     val localTracks by viewModel.localTracks.collectAsState()
     val historyTracks by viewModel.historyTracks.collectAsState()
     val isLoadingLocal by viewModel.isLoadingLocal.collectAsState()
-
-    var showSettingsDialog by remember { mutableStateOf(false) }
-
-    if (showSettingsDialog) {
-        SettingsDialog(onDismiss = { showSettingsDialog = false })
-    }
 
     Column(
         modifier = modifier
@@ -96,7 +92,7 @@ fun LibraryScreen(
                 color = TextPrimary
             )
             IconButton(
-                onClick = { showSettingsDialog = true },
+                onClick = onOpenSettings,
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
                     .background(DarkSurfaceVariant)
@@ -248,9 +244,9 @@ fun LibraryTrackRow(
     ) {
         Box(
             modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(DarkSurfaceVariant),
+                .size(48.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(Color(0xFF282828)),
             contentAlignment = Alignment.Center
         ) {
             if (track.coverUrl.isNotBlank()) {
@@ -277,23 +273,35 @@ fun LibraryTrackRow(
                 text = track.title,
                 color = TextPrimary,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (track.formatInfo?.codec?.contains("FLAC", ignoreCase = true) == true) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(DotifyCyan.copy(alpha = 0.2f))
+                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                    ) {
+                        Text(
+                            text = "FLAC",
+                            color = DotifyCyan,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(5.dp))
+                }
+
                 Text(
                     text = track.artist,
                     color = TextSecondary,
                     fontSize = 13.sp,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    overflow = TextOverflow.Ellipsis
                 )
-                if (track.formatInfo != null) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    AudioBadge(formatInfo = track.formatInfo, isLarge = false)
-                }
             }
         }
 
@@ -301,7 +309,8 @@ fun LibraryTrackRow(
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = "Слушать",
-                tint = TextPrimary
+                tint = TextPrimary,
+                modifier = Modifier.size(22.dp)
             )
         }
     }

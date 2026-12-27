@@ -4,6 +4,7 @@ import android.app.Application
 import com.dotify.player.data.local.AppDatabase
 import com.dotify.player.data.remote.DeezerApi
 import com.dotify.player.data.remote.ITunesApi
+import com.dotify.player.data.remote.LastFmApi
 import com.dotify.player.data.remote.LrclibApi
 import com.dotify.player.data.remote.SpotifyApi
 import com.dotify.player.data.remote.SubsonicApi
@@ -43,6 +44,9 @@ class DotifyApp : Application() {
     lateinit var lrclibApi: LrclibApi
         private set
 
+    lateinit var lastFmApi: LastFmApi
+        private set
+
     lateinit var settingsRepository: SettingsRepository
         private set
 
@@ -80,6 +84,7 @@ class DotifyApp : Application() {
         spotifyApi = SpotifyApi(okHttpClient)
         subsonicApi = SubsonicApi(okHttpClient)
         lrclibApi = LrclibApi(okHttpClient)
+        lastFmApi = LastFmApi(okHttpClient)
 
         settingsRepository = SettingsRepository(this)
         localAudioScanner = LocalAudioScanner(this)
@@ -103,7 +108,8 @@ class DotifyApp : Application() {
 
         myWaveEngine = MyWaveEngine(
             database = database,
-            deezerApi = deezerApi
+            deezerApi = deezerApi,
+            lastFmApi = lastFmApi
         )
 
         playerController = PlayerController(

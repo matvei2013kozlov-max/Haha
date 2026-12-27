@@ -1,7 +1,6 @@
 package com.dotify.player.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,8 +34,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.dotify.player.data.model.AudioFormatInfo
 import com.dotify.player.data.model.Track
-import com.dotify.player.ui.theme.DarkBorder
-import com.dotify.player.ui.theme.DarkSurfaceVariant
+import com.dotify.player.ui.theme.DotifyCyan
 import com.dotify.player.ui.theme.DotifyGreen
 import com.dotify.player.ui.theme.TextPrimary
 import com.dotify.player.ui.theme.TextSecondary
@@ -60,35 +58,24 @@ fun MiniPlayer(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(DarkSurfaceVariant)
-            .border(1.dp, DarkBorder, RoundedCornerShape(16.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color(0xFF282828))
             .clickable(onClick = onClick)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Thin top progress bar
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp),
-                color = DotifyGreen,
-                trackColor = Color.Transparent,
-            )
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Cover Art
                 Box(
                     modifier = Modifier
-                        .size(46.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFF22222E)),
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(Color(0xFF3E3E3E)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (track.coverUrl.isNotBlank()) {
@@ -103,21 +90,21 @@ fun MiniPlayer(
                             imageVector = Icons.Default.MusicNote,
                             contentDescription = null,
                             tint = TextSecondary,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.width(10.dp))
 
-                // Title, Artist and Badge
+                // Title and Artist
                 Column(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
                         text = track.title,
                         color = TextPrimary,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -125,18 +112,30 @@ fun MiniPlayer(
                     Row(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (formatInfo?.codec?.contains("FLAC", ignoreCase = true) == true) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(DotifyCyan.copy(alpha = 0.2f))
+                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                            ) {
+                                Text(
+                                    text = "FLAC",
+                                    color = DotifyCyan,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
+                        }
+
                         Text(
                             text = track.artist,
                             color = TextSecondary,
                             fontSize = 12.sp,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
+                            overflow = TextOverflow.Ellipsis
                         )
-                        if (formatInfo != null) {
-                            Spacer(modifier = Modifier.width(6.dp))
-                            AudioBadge(formatInfo = formatInfo, isLarge = false)
-                        }
                     }
                 }
 
@@ -145,7 +144,7 @@ fun MiniPlayer(
                 // Play / Pause button
                 IconButton(
                     onClick = onPlayPause,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -158,16 +157,26 @@ fun MiniPlayer(
                 // Next button
                 IconButton(
                     onClick = onNext,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(34.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.SkipNext,
                         contentDescription = "Следующий",
                         tint = TextSecondary,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
+
+            // Sleek bottom progress line in Spotify Green
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp),
+                color = DotifyGreen,
+                trackColor = Color.White.copy(alpha = 0.1f)
+            )
         }
     }
 }

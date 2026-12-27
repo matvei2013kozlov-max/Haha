@@ -135,4 +135,30 @@ class SpotifyApi(private val client: OkHttpClient) {
             emptyList()
         }
     }
+
+    suspend fun getCurrentUserProfile(token: String): Pair<String, String>? = withContext(Dispatchers.IO) {
+        if (token.isBlank()) return@withContext null
+        try {
+            val request = Request.Builder()
+                .url("https://api.spotify.com/v1/me")
+                .header("Authorization", "Bearer $token")
+                .build()
+
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@withContext null
+                val body = response.body?.string() ?: return@withContext null
+                val json = JSONObject(body)
+                val displayName = json.optString("display_name", json.optString("id", "Spotify User"))
+                val images = json.optJSONArray("images")
+                var avatarUrl = ""
+                if (images != null && images.length() > 0) {
+                    avatarUrl = images.optJSONObject(0)?.optString("url", "") ?: ""
+                }
+                Pair(displayName, avatarUrl)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
 }

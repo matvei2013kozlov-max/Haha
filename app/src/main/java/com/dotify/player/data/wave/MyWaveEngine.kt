@@ -5,13 +5,15 @@ import com.dotify.player.data.model.Track
 import com.dotify.player.data.model.WaveFocus
 import com.dotify.player.data.model.WaveMood
 import com.dotify.player.data.remote.DeezerApi
+import com.dotify.player.data.remote.LastFmApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 class MyWaveEngine(
     private val database: AppDatabase,
-    private val deezerApi: DeezerApi
+    private val deezerApi: DeezerApi,
+    private val lastFmApi: LastFmApi
 ) {
 
     suspend fun generateWaveQueue(

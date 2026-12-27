@@ -261,9 +261,9 @@ fun SearchResultRow(
     ) {
         Box(
             modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(DarkSurfaceVariant),
+                .size(50.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(Color(0xFF282828)),
             contentAlignment = Alignment.Center
         ) {
             if (track.coverUrl.isNotBlank()) {
@@ -290,33 +290,36 @@ fun SearchResultRow(
                 text = track.title,
                 color = TextPrimary,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (track.formatInfo?.codec?.contains("FLAC", ignoreCase = true) == true) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(Color(0xFF06B6D4).copy(alpha = 0.2f))
+                            .padding(horizontal = 4.dp, vertical = 1.dp)
+                    ) {
+                        Text(
+                            text = "FLAC",
+                            color = Color(0xFF06B6D4),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(5.dp))
+                }
+
                 Text(
                     text = track.artist,
                     color = TextSecondary,
                     fontSize = 13.sp,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    overflow = TextOverflow.Ellipsis
                 )
-                if (track.formatInfo != null) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    AudioBadge(formatInfo = track.formatInfo, isLarge = false)
-                }
-                if (track.isrc != null) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "ISRC",
-                        color = TextTertiary,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
             }
         }
 
@@ -324,7 +327,8 @@ fun SearchResultRow(
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = "Слушать",
-                tint = TextPrimary
+                tint = TextPrimary,
+                modifier = Modifier.size(22.dp)
             )
         }
     }
