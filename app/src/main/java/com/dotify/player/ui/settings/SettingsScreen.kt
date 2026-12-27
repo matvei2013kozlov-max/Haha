@@ -1,5 +1,7 @@
 package com.dotify.player.ui.settings
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -220,32 +222,119 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 if (spotifyToken.isBlank()) {
-                    Button(
-                        onClick = { activeWebAuth = AuthProvider.SPOTIFY },
-                        modifier = Modifier.fillMaxWidth().height(44.dp),
-                        shape = RoundedCornerShape(22.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = DotifyGreen)
+                    // VPN Notice
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color(0xFF221A0F))
+                            .border(0.5.dp, Color(0xFFE5A93C).copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Login, contentDescription = null, tint = AmoledBlack, modifier = Modifier.size(18.dp))
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = Color(0xFFE5A93C),
+                            modifier = Modifier.size(18.dp)
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Войти через страницу Spotify", color = AmoledBlack, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Для открытия страницы Spotify в РФ нужен VPN. Треки и поиск работают без входа (через Deezer и iTunes).",
+                            color = Color(0xFFFFD580),
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { activeWebAuth = AuthProvider.SPOTIFY },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = DotifyGreen)
+                        ) {
+                            Icon(Icons.Default.Login, contentDescription = null, tint = AmoledBlack, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Войти через веб", color = AmoledBlack, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                val effectiveId = customClientId.ifBlank { "788e040c5b4d45548043697ebba2c3f8" }
+                                val authUrl = "https://accounts.spotify.com/authorize?" +
+                                        "client_id=$effectiveId" +
+                                        "&response_type=token" +
+                                        "&redirect_uri=https://localhost/callback" +
+                                        "&scope=user-read-private%20user-read-email%20user-library-read%20user-top-read" +
+                                        "&show_dialog=true"
+                                try {
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(authUrl))
+                                    context.startActivity(intent)
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Не удалось открыть браузер", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.height(44.dp),
+                            shape = RoundedCornerShape(22.dp)
+                        ) {
+                            Text("В браузере", color = TextPrimary, fontSize = 13.sp)
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     TextButton(onClick = { showManualSpotify = !showManualSpotify }) {
                         Text(
-                            text = if (showManualSpotify) "Скрыть ручной ввод" else "Использовать свой Client ID / Secret",
+                            text = if (showManualSpotify) "Скрыть ручной ввод" else "Ввести готовый токен или свои Client ID / Secret",
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
                     }
 
                     if (showManualSpotify) {
+                        // Direct Token Input
+                        OutlinedTextField(
+                            value = spotifyToken,
+                            onValueChange = { tokenInput ->
+                                if (tokenInput.isNotBlank()) {
+                                    scope.launch {
+                                        val token = tokenInput.trim()
+                                        settingsRepo.setSpotifyCredentials(customClientId, customClientSecret, token)
+                                        val profile = app.spotifyApi.getCurrentUserProfile(token)
+                                        if (profile != null) {
+                                            settingsRepo.setSpotifyUserInfo(profile.first, profile.second)
+                                            Toast.makeText(context, "Успешно: ${profile.first}", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                            },
+                            label = { Text("Spotify Access Token (прямой токен)") },
+                            placeholder = { Text("Вставьте токен...", fontSize = 12.sp) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = DarkSurfaceVariant,
+                                unfocusedContainerColor = DarkSurfaceVariant,
+                                focusedTextColor = TextPrimary,
+                                unfocusedTextColor = TextPrimary,
+                                focusedIndicatorColor = DotifyGreen,
+                                unfocusedIndicatorColor = DarkBorder
+                            )
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
                         OutlinedTextField(
                             value = customClientId,
                             onValueChange = { customClientId = it },
-                            label = { Text("Spotify Client ID") },
+                            label = { Text("Spotify Client ID (опционально)") },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
@@ -262,7 +351,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = customClientSecret,
                             onValueChange = { customClientSecret = it },
-                            label = { Text("Spotify Client Secret") },
+                            label = { Text("Spotify Client Secret (опционально)") },
                             modifier = Modifier.fillMaxWidth(),
                             visualTransformation = PasswordVisualTransformation(),
                             singleLine = true,
@@ -280,7 +369,7 @@ fun SettingsScreen(
                         OutlinedButton(
                             onClick = {
                                 scope.launch {
-                                    settingsRepo.setSpotifyCredentials(customClientId, customClientSecret, "")
+                                    settingsRepo.setSpotifyCredentials(customClientId, customClientSecret, spotifyToken)
                                     Toast.makeText(context, "Ключи сохранены", Toast.LENGTH_SHORT).show()
                                 }
                             },
