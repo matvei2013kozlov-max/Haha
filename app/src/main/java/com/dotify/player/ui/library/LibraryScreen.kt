@@ -43,6 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.dotify.player.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -98,9 +100,10 @@ fun LibraryScreen(
                     .background(DarkSurfaceVariant)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Settings,
+                    painter = painterResource(id = R.drawable.ic_settings),
                     contentDescription = "Настройки источников",
-                    tint = TextPrimary
+                    tint = TextPrimary,
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }

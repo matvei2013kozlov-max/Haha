@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import coil.compose.AsyncImage
+import com.dotify.player.R
 import com.dotify.player.data.model.TrackSource
 import com.dotify.player.ui.components.AudioBadge
 import com.dotify.player.ui.theme.AmoledBlack
@@ -241,10 +243,10 @@ fun FullPlayerScreen(
 
                     IconButton(onClick = { viewModel.toggleLike() }) {
                         Icon(
-                            imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            painter = painterResource(id = if (isLiked) R.drawable.ic_love_filled else R.drawable.ic_love),
                             contentDescription = if (isLiked) "В любимых" else "Поставить лайк",
                             tint = if (isLiked) DotifyGreen else TextSecondary,
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(26.dp)
                         )
                     }
                 }
@@ -323,20 +325,20 @@ fun FullPlayerScreen(
                 // Shuffle
                 IconButton(onClick = { viewModel.toggleShuffle() }) {
                     Icon(
-                        imageVector = Icons.Default.Shuffle,
+                        painter = painterResource(id = R.drawable.symbol_shuffle_rounded),
                         contentDescription = "Перемешать",
                         tint = if (isShuffle) DotifyGreen else TextSecondary,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
 
                 // Previous
                 IconButton(onClick = { viewModel.playPrevious() }) {
                     Icon(
-                        imageVector = Icons.Default.SkipPrevious,
+                        painter = painterResource(id = R.drawable.ic_skip_prev),
                         contentDescription = "Предыдущий",
                         tint = TextPrimary,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(32.dp)
                     )
                 }
 
@@ -360,25 +362,25 @@ fun FullPlayerScreen(
                 // Next
                 IconButton(onClick = { viewModel.playNext() }) {
                     Icon(
-                        imageVector = Icons.Default.SkipNext,
+                        painter = painterResource(id = R.drawable.ic_skip_next),
                         contentDescription = "Следующий",
                         tint = TextPrimary,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(32.dp)
                     )
                 }
 
                 // Repeat Mode
                 IconButton(onClick = { viewModel.toggleRepeat() }) {
-                    val (icon, tint) = when (repeatMode) {
-                        Player.REPEAT_MODE_ONE -> Pair(Icons.Default.RepeatOne, DotifyGreen)
-                        Player.REPEAT_MODE_ALL -> Pair(Icons.Default.Repeat, DotifyGreen)
-                        else -> Pair(Icons.Default.Repeat, TextSecondary)
+                    val tint = when (repeatMode) {
+                        Player.REPEAT_MODE_ONE -> DotifyGreen
+                        Player.REPEAT_MODE_ALL -> DotifyGreen
+                        else -> TextSecondary
                     }
                     Icon(
-                        imageVector = icon,
+                        painter = painterResource(id = R.drawable.symbol_repeat_rounded),
                         contentDescription = "Повтор",
                         tint = tint,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }

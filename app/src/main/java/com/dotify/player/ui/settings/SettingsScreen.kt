@@ -65,6 +65,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import com.dotify.player.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -190,12 +192,12 @@ fun SettingsScreen(
                             contentScale = ContentScale.Crop
                         )
                     } else {
-                        Box(
-                            modifier = Modifier.size(44.dp).clip(CircleShape).background(DotifyGreen),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("S", color = AmoledBlack, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        }
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_spotify),
+                            contentDescription = "Spotify",
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(44.dp)
+                        )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
